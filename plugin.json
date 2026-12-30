@@ -1,0 +1,13 @@
+{
+  "name": "discord-presence",
+  "displayName": "Discord Rich Presence",
+  "description": "Broadcasts your live Google Antigravity coding activity (conversation, active file, tool, workspace, and model) to Discord Rich Presence with bilingual EN/FR support.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/Lazy-BOT19/antigravity-discord-presence",
+  "suggestedPrompts": [
+    "Show my Discord Rich Presence status and a live preview",
+    "Switch Discord Rich Presence language between French and English",
+    "Enable privacy mode or pause Discord Rich Presence"
+  ]
+}

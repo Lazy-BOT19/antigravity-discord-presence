@@ -1,0 +1,16 @@
+{
+  "name": "antigravity-discord-presence",
+  "version": "1.0.0",
+  "description": "Discord Rich Presence plugin for Google Antigravity with live hooks, background sidecar, and bilingual EN/FR support.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "test": "node --test test/run-tests.mjs",
+    "install-plugin": "node scripts/install.mjs",
+    "status": "node src/cli.mjs status",
+    "preview": "node src/cli.mjs preview"
+  }
+}
