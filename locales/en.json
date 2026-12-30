@@ -25,11 +25,11 @@
   },
   "templates": {
     "detailsActive": "{title}",
-    "stateActive": "{action} · {workspace} · {model}",
+    "stateActive": "{action} · {workspace}",
     "detailsIdle": "{title}",
-    "stateIdle": "{status} · {workspace} · {model}",
+    "stateIdle": "{status} · {workspace}",
     "largeImageText": "Google Antigravity · {status}",
-    "smallImageText": "{lang}"
+    "smallImageText": "{model}"
   },
   "cli": {
     "usage": "Usage: antigravity-discord-presence <command> [args]\n\nCommands:\n  status               Show daemon, config, and IPC status\n  preview              Print the formatted Discord activity payload\n  test                 Connect to Discord IPC and send a live test activity\n  lang <en|fr|auto>    Set display language\n  client-id <id>       Set Discord Application Client ID\n  pause                Pause Rich Presence updates\n  resume               Resume Rich Presence updates\n  privacy <on|off>     Toggle privacy mode (hide title and workspace)\n  config get [key]     Show current configuration\n  config set <k> <v>   Update a configuration value\n  config reset         Reset configuration to defaults\n  help                 Show this help message",

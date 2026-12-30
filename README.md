@@ -21,7 +21,7 @@
 
 ## Features
 
-- Displays live Google Antigravity activity on your Discord profile: conversation title, active tool/file action, workspace name, language tooltip, model name, and elapsed timer.
+- Displays live Google Antigravity activity on your Discord profile: conversation title, active tool/file action, workspace name, elapsed timer, and the active AI model's logo + name in the small circular badge (`small_image` / `small_text` on hover) so the main status lines stay concise.
 - Zero runtime dependencies: pure Node.js ES modules using built-in `node:net` for Discord IPC and read-only `node:sqlite` for conversation metadata.
 - Dual-mode operation: runs as a managed Antigravity App **sidecar** (`sidecars/discord-rpc/sidecar.json`), and falls back to an auto-spawned ephemeral daemon from lifecycle hooks when used outside the App (CLI/IDE).
 - Bilingual interface and activity strings in **English (`en`)** and **French (`fr`)**, with automatic locale detection (`auto`).
@@ -99,7 +99,7 @@ User configuration is stored outside the repository at `~/.gemini/antigravity/di
 | `privacyMode` | `boolean` | `false` | Hides conversation title, workspace name, and active file details. |
 | `showTitle` | `boolean` | `true` | Shows the active conversation title. |
 | `showWorkspace` | `boolean` | `true` | Shows the active workspace name. |
-| `showModel` | `boolean` | `true` | Shows the active model name when available. |
+| `showModel` | `boolean` | `true` | Shows the active model logo and name in the small circular badge (`small_image` / `small_text`). |
 | `showToolActivity` | `boolean` | `true` | Shows the current tool action (editing, reading, running command, etc.). |
 | `showTimestamp` | `boolean` | `true` | Shows elapsed session time. |
 | `resetTimerOnWorkspaceChange` | `boolean` | `false` | Resets elapsed timer when switching workspaces. |
@@ -109,6 +109,7 @@ User configuration is stored outside the repository at `~/.gemini/antigravity/di
 | `autoSpawnDaemonOnHook` | `boolean` | `true` | Starts an ephemeral daemon from hooks if no sidecar is active. |
 | `ephemeralIdleExitSeconds` | `number` | `600` | Idle duration before an ephemeral daemon exits. |
 | `largeImage` | `string` | Antigravity logo URL | HTTPS URL or Discord Rich Presence asset key. |
+| `smallImage` | `string` | `""` (auto) | Custom small circular badge image (HTTPS URL or asset key). Leave empty to automatically match the active model logo. |
 
 <details>
 <summary>Custom templates and placeholders</summary>

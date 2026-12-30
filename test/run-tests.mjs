@@ -60,7 +60,7 @@ test('clampDiscordText cleans separators, enforces min/max lengths', async () =>
 
 test('buildActivity formats active, idle, privacy, and missing-token states in EN and FR', async () => {
   const { DEFAULT_CONFIG } = await import('../src/config.mjs');
-  const { buildActivity } = await import('../src/formatter.mjs');
+  const { buildActivity, MODEL_ICON_URLS } = await import('../src/formatter.mjs');
 
   const nowMs = Date.now();
   const baseDb = {
@@ -80,7 +80,7 @@ test('buildActivity formats active, idle, privacy, and missing-token states in E
     filePath: '/projects/my-app/src/index.ts',
     fileName: 'index.ts',
     language: 'TypeScript',
-    modelName: 'gemini-neon-high',
+    modelName: 'gemini-4-neon-high',
     updatedAtMs: nowMs,
   };
 
@@ -93,8 +93,9 @@ test('buildActivity formats active, idle, privacy, and missing-token states in E
     nowMs,
   });
   assert.equal(enActive.details, 'Implement Discord RPC');
-  assert.equal(enActive.state, 'Editing index.ts · my-app · Gemini Neon High');
-  assert.equal(enActive.assets.small_text, 'TypeScript');
+  assert.equal(enActive.state, 'Editing index.ts · my-app');
+  assert.equal(enActive.assets.small_image, MODEL_ICON_URLS.gemini);
+  assert.equal(enActive.assets.small_text, 'Gemini 4 Neon (High)');
   assert.equal(enActive.assets.large_text, 'Google Antigravity · Agent active');
   assert.ok(enActive.timestamps?.start);
 
@@ -107,7 +108,9 @@ test('buildActivity formats active, idle, privacy, and missing-token states in E
     nowMs,
   });
   assert.equal(frActive.details, 'Implement Discord RPC');
-  assert.equal(frActive.state, 'Édition de index.ts · my-app · Gemini Neon High');
+  assert.equal(frActive.state, 'Édition de index.ts · my-app');
+  assert.equal(frActive.assets.small_image, MODEL_ICON_URLS.gemini);
+  assert.equal(frActive.assets.small_text, 'Gemini 4 Neon (High)');
   assert.equal(frActive.assets.large_text, 'Google Antigravity · Agent actif');
 
   const frPrivacy = buildActivity({
@@ -119,6 +122,7 @@ test('buildActivity formats active, idle, privacy, and missing-token states in E
   });
   assert.equal(frPrivacy.details, 'Session privée');
   assert.equal(frPrivacy.state, 'Agent actif');
+  assert.equal(frPrivacy.assets.small_image, undefined);
   assert.equal(frPrivacy.assets.small_text, undefined);
 
   const frCommand = buildActivity({
@@ -128,7 +132,40 @@ test('buildActivity formats active, idle, privacy, and missing-token states in E
     hookState: { ...baseHook, activityKind: 'running_command', fileName: '', language: '' },
     nowMs,
   });
-  assert.ok(frCommand.state.startsWith("Exécution d'une commande"));
+  assert.equal(frCommand.state, "Exécution d'une commande · my-app");
+  assert.equal(frCommand.assets.small_image, MODEL_ICON_URLS.gemini);
+  assert.equal(frCommand.assets.small_text, 'Gemini 4 Neon (High)');
+
+  const claudeIdleRetained = buildActivity({
+    config: { ...DEFAULT_CONFIG, locale: 'fr' },
+    locale: 'fr',
+    dbState: { ...baseDb, isRunning: false },
+    hookState: {
+      ...baseHook,
+      isRunning: false,
+      activityKind: 'discussing',
+      modelName: 'claude-sonnet-4-5',
+      updatedAtMs: nowMs - 10 * 60_000,
+    },
+    nowMs,
+  });
+  assert.equal(claudeIdleRetained.state, 'En discussion · my-app');
+  assert.equal(claudeIdleRetained.assets.small_image, MODEL_ICON_URLS.claude);
+  assert.equal(claudeIdleRetained.assets.small_text, 'Claude Sonnet 4.5');
+
+  const customBadge = buildActivity({
+    config: {
+      ...DEFAULT_CONFIG,
+      locale: 'en',
+      smallImage: 'https://example.com/custom.png',
+    },
+    locale: 'en',
+    dbState: baseDb,
+    hookState: baseHook,
+    nowMs,
+  });
+  assert.equal(customBadge.assets.small_image, 'https://example.com/custom.png');
+  assert.equal(customBadge.assets.small_text, 'Gemini 4 Neon (High)');
 
   const frDiscussing = buildActivity({
     config: { ...DEFAULT_CONFIG, locale: 'fr', showModel: false },
@@ -138,6 +175,7 @@ test('buildActivity formats active, idle, privacy, and missing-token states in E
     nowMs,
   });
   assert.equal(frDiscussing.state, 'En discussion · my-app');
+  assert.equal(frDiscussing.assets.small_image, undefined);
 
   const idleCleared = buildActivity({
     config: { ...DEFAULT_CONFIG, clearOnIdle: true, idleTimeoutSeconds: 60 },
@@ -156,6 +194,29 @@ test('buildActivity formats active, idle, privacy, and missing-token states in E
     nowMs,
   });
   assert.equal(paused, null);
+});
+
+test('resolveModelIcon and prettifyModelName map model families cleanly', async () => {
+  const { resolveModelIcon, prettifyModelName, MODEL_ICON_URLS } = await import('../src/formatter.mjs');
+
+  assert.equal(prettifyModelName('gemini-4-neon-high'), 'Gemini 4 Neon (High)');
+  assert.equal(prettifyModelName('gemini-4-neon-xhigh'), 'Gemini 4 Neon (Extra)');
+  assert.equal(prettifyModelName('claude-sonnet-4-5'), 'Claude Sonnet 4.5');
+  assert.equal(prettifyModelName('gpt-5-codex'), 'GPT 5 Codex');
+  assert.equal(prettifyModelName('auto'), '');
+
+  assert.equal(resolveModelIcon('gemini-4-neon-high'), MODEL_ICON_URLS.gemini);
+  assert.equal(resolveModelIcon('Gemini Helium (Medium)'), MODEL_ICON_URLS.gemini);
+  assert.equal(resolveModelIcon('claude-sonnet-4-5'), MODEL_ICON_URLS.claude);
+  assert.equal(resolveModelIcon('gpt-5-codex'), MODEL_ICON_URLS.openai);
+  assert.equal(resolveModelIcon('deepseek-r1'), MODEL_ICON_URLS.deepseek);
+  assert.equal(resolveModelIcon('grok-4'), MODEL_ICON_URLS.grok);
+  assert.equal(resolveModelIcon('mistral-large'), MODEL_ICON_URLS.mistral);
+  assert.equal(resolveModelIcon('qwen-3'), MODEL_ICON_URLS.qwen);
+  assert.equal(resolveModelIcon('kimi-k2'), MODEL_ICON_URLS.kimi);
+  assert.equal(resolveModelIcon('orchestrator'), MODEL_ICON_URLS.fallback);
+  assert.equal(resolveModelIcon('auto'), '');
+  assert.equal(resolveModelIcon(''), '');
 });
 
 test('config.mjs load, save, setConfigKey, and reset work in isolated data dir', () => {

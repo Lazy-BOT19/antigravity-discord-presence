@@ -38,6 +38,7 @@ node "$PLUGIN_CLI" status
 - `idleTimeoutSeconds`: `15..86400` (default `300`)
 - `clearOnIdle`: boolean (default `false`)
 - `largeImage`: HTTPS URL or Discord Developer Portal asset key
+- `smallImage`: optional HTTPS URL or asset key for the small circular badge (leave empty to automatically use the active model's logo with its name on hover)
 - `templates.detailsActive`, `templates.stateActive`, `templates.detailsIdle`, `templates.stateIdle`, `templates.largeImageText`, `templates.smallImageText`
 
 ## Notes

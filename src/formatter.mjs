@@ -4,6 +4,58 @@ import { DEFAULT_LARGE_IMAGE } from './config.mjs';
 import { getLocaleBundle, t } from './i18n.mjs';
 
 const FAKE_EMPTY = '\u200b';
+const ICON_CDN_BASE = 'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-png@latest/dark';
+
+export const MODEL_ICON_URLS = Object.freeze({
+  gemini: `${ICON_CDN_BASE}/gemini-color.png`,
+  claude: `${ICON_CDN_BASE}/claude-color.png`,
+  openai: `${ICON_CDN_BASE}/openai.png`,
+  deepseek: `${ICON_CDN_BASE}/deepseek-color.png`,
+  grok: `${ICON_CDN_BASE}/grok.png`,
+  mistral: `${ICON_CDN_BASE}/mistral-color.png`,
+  qwen: `${ICON_CDN_BASE}/qwen-color.png`,
+  kimi: `${ICON_CDN_BASE}/kimi-color.png`,
+  fallback: `${ICON_CDN_BASE}/google-color.png`,
+});
+
+const EFFORT_LABELS = Object.freeze({
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  xhigh: 'Extra',
+});
+
+export function resolveModelIcon(rawModelName) {
+  if (!rawModelName || typeof rawModelName !== 'string') return '';
+  const trimmed = rawModelName.trim().toLowerCase();
+  if (!trimmed || trimmed === 'auto' || trimmed === 'default') return '';
+
+  if (/\b(gemini|neon|helium|carbon|hydrogen|argon)\b/.test(trimmed)) {
+    return MODEL_ICON_URLS.gemini;
+  }
+  if (/\b(claude|anthropic|opus|sonnet|haiku)\b/.test(trimmed)) {
+    return MODEL_ICON_URLS.claude;
+  }
+  if (/\b(openai|gpt|codex|o1|o3|o4)\b/.test(trimmed)) {
+    return MODEL_ICON_URLS.openai;
+  }
+  if (/\bdeepseek\b/.test(trimmed)) {
+    return MODEL_ICON_URLS.deepseek;
+  }
+  if (/\b(grok|xai)\b/.test(trimmed)) {
+    return MODEL_ICON_URLS.grok;
+  }
+  if (/\b(mistral|codestral|devstral)\b/.test(trimmed)) {
+    return MODEL_ICON_URLS.mistral;
+  }
+  if (/\bqwen\b/.test(trimmed)) {
+    return MODEL_ICON_URLS.qwen;
+  }
+  if (/\b(kimi|moonshot)\b/.test(trimmed)) {
+    return MODEL_ICON_URLS.kimi;
+  }
+  return MODEL_ICON_URLS.fallback;
+}
 
 export function clampDiscordText(value) {
   if (typeof value !== 'string') return undefined;
@@ -32,16 +84,39 @@ export function prettifyModelName(raw) {
     return trimmed;
   }
 
-  // Convert slug names like "gemini-neon-high" or "claude_sonnet"
-  return trimmed
-    .split(/[-_]+/)
-    .filter(Boolean)
-    .map((part) => {
-      const lower = part.toLowerCase();
-      if (lower === 'ai' || lower === 'api') return lower.toUpperCase();
-      return lower.charAt(0).toUpperCase() + lower.slice(1);
-    })
-    .join(' ');
+  // Split slug names like "gemini-4-neon-high" or "claude-sonnet-4-5"
+  const parts = trimmed.split(/[-_]+/).filter(Boolean);
+  if (parts.length === 0) return '';
+
+  let effort = '';
+  const lastLower = parts[parts.length - 1].toLowerCase();
+  if (parts.length > 1 && Object.hasOwn(EFFORT_LABELS, lastLower)) {
+    effort = EFFORT_LABELS[lastLower];
+    parts.pop();
+  }
+
+  const formatted = [];
+  for (let i = 0; i < parts.length; i += 1) {
+    const part = parts[i];
+    const lower = part.toLowerCase();
+    // Join numeric version pairs like "4-5" -> "4.5" when preceded by a model word
+    if (
+      /^\d+$/.test(part) &&
+      formatted.length > 0 &&
+      /^\d+$/.test(parts[i - 1])
+    ) {
+      formatted[formatted.length - 1] = `${formatted[formatted.length - 1]}.${part}`;
+      continue;
+    }
+    if (lower === 'ai' || lower === 'api' || lower === 'gpt') {
+      formatted.push(lower.toUpperCase());
+    } else {
+      formatted.push(lower.charAt(0).toUpperCase() + lower.slice(1));
+    }
+  }
+
+  const base = formatted.join(' ');
+  return effort ? `${base} (${effort})` : base;
 }
 
 function renderTemplate(template, tokens) {
@@ -107,6 +182,8 @@ export function buildActivity({
     Boolean(dbState?.conversationId) &&
     hookState.conversationId === dbState.conversationId;
   const effectiveHook = hookFresh || (hookMatchesDb && hookState?.isRunning) ? hookState : null;
+  const modelSource =
+    hookFresh || hookMatchesDb ? hookState?.modelName || '' : '';
 
   const lastActivityMs = Math.max(
     hookUpdatedMs,
@@ -146,7 +223,7 @@ export function buildActivity({
     ? rawWorkspaceName || t(locale, 'fallbacks.no_workspace')
     : '';
 
-  const model = showModel ? prettifyModelName(effectiveHook?.modelName || '') : '';
+  const model = showModel ? prettifyModelName(modelSource) : '';
   const fileName = showToolActivity ? effectiveHook?.fileName || '' : '';
   const lang = showToolActivity
     ? effectiveHook?.language || detectLanguage(effectiveHook?.filePath || fileName)
@@ -207,8 +284,19 @@ export function buildActivity({
     instance: false,
   };
 
-  if (smallText && lang) {
-    activity.assets.small_text = smallText;
+  const customSmallImage = typeof config.smallImage === 'string' ? config.smallImage.trim() : '';
+  const modelSmallImage = showModel && model ? resolveModelIcon(modelSource || model) : '';
+  const smallImage = customSmallImage || modelSmallImage;
+
+  if (smallImage) {
+    activity.assets.small_image = smallImage;
+    const resolvedSmallText =
+      smallText ||
+      (showModel && model ? clampDiscordText(model) : undefined) ||
+      (lang ? clampDiscordText(lang) : undefined);
+    if (resolvedSmallText) {
+      activity.assets.small_text = resolvedSmallText;
+    }
   }
 
   if (config.showTimestamp) {

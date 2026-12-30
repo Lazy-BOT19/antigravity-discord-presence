@@ -20,6 +20,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   autoSpawnDaemonOnHook: true,
   ephemeralIdleExitSeconds: 600,
   largeImage: DEFAULT_LARGE_IMAGE,
+  smallImage: '',
   templates: {
     detailsActive: '',
     stateActive: '',
@@ -50,7 +51,7 @@ const NUMBER_KEYS = {
   ephemeralIdleExitSeconds: { min: 30, max: 86400 },
 };
 
-const STRING_KEYS = new Set(['clientId', 'largeImage']);
+const STRING_KEYS = new Set(['clientId', 'largeImage', 'smallImage']);
 const TEMPLATE_KEYS = new Set(Object.keys(DEFAULT_CONFIG.templates));
 const VALID_LOCALES = new Set(['auto', 'en', 'fr']);
 
@@ -78,6 +79,10 @@ function normalizeConfig(raw) {
 
   if (typeof src.largeImage === 'string' && src.largeImage.trim()) {
     merged.largeImage = src.largeImage.trim();
+  }
+
+  if (typeof src.smallImage === 'string') {
+    merged.smallImage = src.smallImage.trim();
   }
 
   if (typeof src.locale === 'string' && VALID_LOCALES.has(src.locale.trim().toLowerCase())) {

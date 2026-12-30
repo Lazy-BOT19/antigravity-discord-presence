@@ -25,11 +25,11 @@
   },
   "templates": {
     "detailsActive": "{title}",
-    "stateActive": "{action} · {workspace} · {model}",
+    "stateActive": "{action} · {workspace}",
     "detailsIdle": "{title}",
-    "stateIdle": "{status} · {workspace} · {model}",
+    "stateIdle": "{status} · {workspace}",
     "largeImageText": "Google Antigravity · {status}",
-    "smallImageText": "{lang}"
+    "smallImageText": "{model}"
   },
   "cli": {
     "usage": "Utilisation : antigravity-discord-presence <commande> [args]\n\nCommandes :\n  status               Afficher l'état du daemon, de la config et de l'IPC\n  preview              Afficher l'aperçu du payload Discord formaté\n  test                 Se connecter à Discord IPC et envoyer une activité de test\n  lang <en|fr|auto>    Définir la langue d'affichage\n  client-id <id>       Définir le Client ID de l'application Discord\n  pause                Mettre en pause la Rich Presence\n  resume               Reprendre la Rich Presence\n  privacy <on|off>     Activer/désactiver le mode privé (masquer titre et workspace)\n  config get [clé]     Afficher la configuration actuelle\n  config set <k> <v>   Modifier un paramètre de configuration\n  config reset         Réinitialiser la configuration par défaut\n  help                 Afficher cette aide",
