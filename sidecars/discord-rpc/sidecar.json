@@ -1,0 +1,7 @@
+{
+  "display_name": "Discord Rich Presence",
+  "description": "Maintains the local Discord IPC connection and updates Rich Presence with live Antigravity activity.",
+  "command": "/bin/sh",
+  "args": ["../../bin/run-node.sh", "../../src/daemon.mjs"],
+  "restart_policy": "always"
+}
